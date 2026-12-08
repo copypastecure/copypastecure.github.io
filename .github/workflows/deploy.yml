@@ -1,0 +1,59 @@
+name: Build and Deploy CopyPasteCure Hub to GitHub Pages
+
+on:
+  push:
+    branches: ['main']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build static site
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://copypastecure.github.io' }}
+          VITE_GOATCOUNTER_URL: ${{ vars.VITE_GOATCOUNTER_URL || secrets.VITE_GOATCOUNTER_URL }}
+          GOATCOUNTER_URL: ${{ vars.GOATCOUNTER_URL || secrets.GOATCOUNTER_URL }}
+          VITE_WEB3FORMS_KEY: ${{ vars.VITE_WEB3FORMS_KEY || secrets.VITE_WEB3FORMS_KEY }}
+          WEB3FORMS_KEY: ${{ vars.WEB3FORMS_KEY || secrets.WEB3FORMS_KEY }}
+        run: npm run build
+
+      - name: Verify generated HTML & sitemap
+        run: |
+          test -f dist/index.html
+          test -f dist/privacy.html
+          test -f dist/benchmark/ai-csv-silent-failures/index.html
+          test -f dist/sitemap.xml
+          test -f dist/robots.txt
+          COUNT=$(find dist -name '*.html' | wc -l)
+          echo "Generated HTML files: $COUNT"
+          test "$COUNT" -ge 33
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

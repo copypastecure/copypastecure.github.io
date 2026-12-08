@@ -1,0 +1,12 @@
+{
+  "name": "copypastecure-hub-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Static tools hub, 30 programmatic CSV & bookkeeping fix guides, and AI CSV failure benchmark for CopyPasteCure (copypastecure.github.io).",
+  "scripts": {
+    "build": "node build.mjs",
+    "preview": "python3 -m http.server 4173 --directory dist",
+    "infographics": "python3 scripts/generate_infographics.py"
+  }
+}
