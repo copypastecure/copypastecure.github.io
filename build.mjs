@@ -17,6 +17,7 @@ import { getBuildConfig } from './src/templates/layout.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.join(__dirname, 'dist');
 const SHARE_ASSETS_DIR = path.join(__dirname, 'share-assets');
+const PUBLIC_DIR = path.join(__dirname, 'public');
 
 function ensureDir(dir) {
   fs.mkdirSync(dir, { recursive: true });
@@ -76,7 +77,7 @@ function main() {
   fs.rmSync(DIST_DIR, { recursive: true, force: true });
   ensureDir(path.join(DIST_DIR, 'assets', 'samples'));
 
-  // 1. Copy stylesheet & share-assets PNGs
+  // 1. Copy stylesheet, share-assets PNGs, and static root public/ files (e.g. Search Console verification)
   fs.copyFileSync(
     path.join(__dirname, 'src', 'styles.css'),
     path.join(DIST_DIR, 'assets', 'styles.css')
@@ -91,6 +92,17 @@ function main() {
           path.join(DIST_DIR, 'assets', file)
         );
         copiedImages.push(file);
+      }
+    }
+  }
+
+  const copiedPublic = [];
+  if (fs.existsSync(PUBLIC_DIR)) {
+    for (const file of fs.readdirSync(PUBLIC_DIR)) {
+      const srcPath = path.join(PUBLIC_DIR, file);
+      if (fs.statSync(srcPath).isFile() && !file.startsWith('.')) {
+        fs.copyFileSync(srcPath, path.join(DIST_DIR, file));
+        copiedPublic.push(file);
       }
     }
   }
@@ -142,6 +154,7 @@ function main() {
   console.log(`  HTML pages generated : ${3 + allFixes.length} (index + privacy + benchmark + ${allFixes.length} fix guides)`);
   console.log(`  Mock sample CSVs     : ${1 + BENCHMARK.modes.length} (Excel 4-point template + 5 benchmark samples)`);
   console.log(`  Copied share images  : ${copiedImages.length} (${copiedImages.join(', ') || 'none'})`);
+  console.log(`  Copied public files  : ${copiedPublic.length} (${copiedPublic.join(', ') || 'none'})`);
   console.log(`  Sitemap URLs         : ${sitemapUrls.length}`);
   console.log(`  GoatCounter pixel    : ${cfg.goatcounterUrl ? 'enabled' : 'disabled (set GOATCOUNTER_URL or VITE_GOATCOUNTER_URL)'}`);
   console.log(`  Web3Forms feedback   : ${cfg.web3formsKey ? 'enabled' : 'mailto/copy fallback (set WEB3FORMS_KEY or VITE_WEB3FORMS_KEY)'}`);
