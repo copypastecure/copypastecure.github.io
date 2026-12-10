@@ -8,10 +8,12 @@ import { PAYOUT_FIXES } from './src/data/fixes-payout.mjs';
 import { BANK_FIXES } from './src/data/fixes-bank.mjs';
 import { CSV_FIXES } from './src/data/fixes-csv.mjs';
 import { BENCHMARK } from './src/data/benchmark.mjs';
+import { SAMPLE_HAM_CSV } from './src/lib/ham-utc-engine.mjs';
 import { renderHomePage } from './src/templates/home.mjs';
 import { renderPrivacyPage } from './src/templates/privacy.mjs';
 import { renderFixPage } from './src/templates/fix-page.mjs';
 import { renderBenchmarkPage } from './src/templates/benchmark-page.mjs';
+import { renderHamUtcPage } from './src/templates/ham-utc-page.mjs';
 import { getBuildConfig } from './src/templates/layout.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -109,6 +111,7 @@ function main() {
 
   // 2. Write downloadable MOCK SAMPLE DATA CSVs & Excel 4-Point Audit Checklist
   writeFile(`assets/samples/${EXCEL_TEMPLATE.filename}`, EXCEL_TEMPLATE.csvContent);
+  writeFile('assets/samples/ham-paper-log-1994-sample.csv', `${SAMPLE_HAM_CSV}\n`);
   for (const mode of BENCHMARK.modes) {
     writeFile(`assets/samples/${mode.sampleFile}`, mode.sampleCsv);
   }
@@ -127,6 +130,13 @@ function main() {
     loc: `${SITE.baseUrl}${BENCHMARK.path}`,
     changefreq: 'monthly',
     priority: '0.9',
+  });
+
+  writeFile('ham-log-utc-check/index.html', renderHamUtcPage());
+  sitemapUrls.push({
+    loc: `${SITE.baseUrl}/ham-log-utc-check/`,
+    changefreq: 'monthly',
+    priority: '0.85',
   });
 
   // 4. Render 30 programmatic SEO + competitor outage intercept pages
@@ -151,8 +161,8 @@ function main() {
   const cfg = getBuildConfig();
 
   console.log(`[CopyPasteCure Hub Build] Completed in ${elapsed}ms`);
-  console.log(`  HTML pages generated : ${3 + allFixes.length} (index + privacy + benchmark + ${allFixes.length} fix guides)`);
-  console.log(`  Mock sample CSVs     : ${1 + BENCHMARK.modes.length} (Excel 4-point template + 5 benchmark samples)`);
+  console.log(`  HTML pages generated : ${4 + allFixes.length} (index + privacy + benchmark + ham-log-utc-check + ${allFixes.length} fix guides)`);
+  console.log(`  Mock sample CSVs     : ${2 + BENCHMARK.modes.length} (Excel 4-point template + ham 1994 sample + 5 benchmark samples)`);
   console.log(`  Copied share images  : ${copiedImages.length} (${copiedImages.join(', ') || 'none'})`);
   console.log(`  Copied public files  : ${copiedPublic.length} (${copiedPublic.join(', ') || 'none'})`);
   console.log(`  Sitemap URLs         : ${sitemapUrls.length}`);
