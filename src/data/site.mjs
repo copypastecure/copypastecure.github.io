@@ -4,7 +4,7 @@ export const SITE = {
   email: 'copypastecure@gmail.com',
   baseUrl: (process.env.SITE_URL || 'https://copypastecure.github.io').replace(/\/+$/, ''),
   repoUrl: 'https://github.com/copypastecure',
-  buildDate: '2026-12-10',
+  buildDate: '2026-12-08',
 };
 
 export const TOOLS = {
